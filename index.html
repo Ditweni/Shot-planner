@@ -435,10 +435,10 @@ const kget=k=>new Promise(res=>{if(!IDB)return res(undefined);try{const q=IDB.tr
 const kset=(k,v)=>new Promise(res=>{if(!IDB)return res(false);try{const tx=IDB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false)}catch(e){res(false)}});
 const kdel=k=>new Promise(res=>{if(!IDB)return res(false);try{const tx=IDB.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}});
 const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-async function boot(){IDB=await idbOpen();if(IDB){PLIST=(await kget('list'))||[];if(!PLIST.length){const id=newId();const d=legacy||EXAMPLE;await kset('p:'+id,d);PLIST=[{id,name:d.name||'Untitled project',updated:Date.now(),backup:0}];await kset('list',PLIST);await kset('cur',id)}
+async function boot(){IDB=await idbOpen();if(IDB){PLIST=(await kget('list'))||[];if(!PLIST.length){const id=newId();const d=legacy||blankData();await kset('p:'+id,d);PLIST=[{id,name:d.name||'Untitled project',updated:Date.now(),backup:0}];await kset('list',PLIST);await kset('cur',id)}
 PID=await kget('cur');if(!PLIST.find(x=>x.id===PID)){PID=PLIST[0].id;await kset('cur',PID)}const d=await kget('p:'+PID);if(d)applyData(d);
 for(const md of ['music','vo']){const a=await kget('a:'+PID+':'+md);if(a&&a.bytes){try{await useAudio(a.bytes.slice(0),a.name,md)}catch(e){}}}}
-else if(legacy)applyData(legacy)}
+else applyData(legacy||blankData())}
 let lastSaved='',booted=false;function curData(){S.store[S.mode]=S.shots;S.mk=S.mk||{};S.bn=S.bn||{};S.mk[S.mode]=S.marks;S.bn[S.mode]=S.beatName;const d={};SAVE.forEach(k=>d[k]=S[k]);return d}
 function save(){if(!booted)return Promise.resolve();try{const d=curData();const js=JSON.stringify(d);if(js===lastSaved)return Promise.resolve();lastSaved=js;if(IDB&&PID){const e=PLIST.find(x=>x.id===PID);if(e){e.name=S.name;e.updated=Date.now()}return Promise.all([kset('p:'+PID,JSON.parse(js)),kset('list',PLIST)]).then(r=>{$('saved').textContent=r[0]?'Saved':'Couldn’t save';if(!r[0])lastSaved=''})}localStorage.setItem(KEY,js);$('saved').textContent='Saved'}catch(e){lastSaved='';$('saved').textContent='Couldn’t save, export a backup'}return Promise.resolve()}
 setInterval(save,1500);
