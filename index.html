@@ -28,6 +28,7 @@ input{height:34px;padding:0 10px;font-size:14px}
 #pname{font-family:'Space Grotesk',Inter,sans-serif;font-weight:600;font-size:22px;border:none;background:transparent;padding:0 4px;height:34px;width:min(420px,60vw)}
 #pname:hover{background:var(--bg-neutral)}
 .saved{font-size:12px;color:var(--text-muted)}
+#appV{font-size:11px;color:var(--text-muted);white-space:nowrap;margin:0 4px 0 -2px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 #board{touch-action:pan-x pan-y}
 @media (hover:none){.grip{opacity:.6;touch-action:none}.gx{opacity:.5}.lk{opacity:.5}.lk.on{opacity:1}.cd .addb{opacity:.85}.cx{opacity:.6}.cd,.ln,.row{-webkit-touch-callout:none}.fr canvas{touch-action:pan-y}.cd .fr,.ln .lth{-webkit-user-select:none;user-select:none}}
 #projB{margin-left:4px}
@@ -70,7 +71,7 @@ input{height:34px;padding:0 10px;font-size:14px}
 <header class="top" id="top">
 <div class="toprow">
 <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><circle cx="8" cy="8" r="3" fill="#E0213F"/><circle cx="16" cy="8" r="3"/><circle cx="24" cy="8" r="3"/><circle cx="32" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="24" cy="16" r="3"/><circle cx="32" cy="16" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="16" cy="24" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="32" cy="24" r="3"/><circle cx="8" cy="32" r="3"/><circle cx="16" cy="32" r="3"/><circle cx="24" cy="32" r="3"/><circle cx="32" cy="32" r="3"/></g></svg>
-<input id="pname" aria-label="Project name" value="Igbo Time">
+<span id="appV" title="Shot planner version. It goes up every time an update is published">v5 · 6 Dec</span><input id="pname" aria-label="Project name" value="Igbo Time">
 <span class="ch" id="projB" role="button" aria-haspopup="true" title="Your projects, backups and import"><i class="ti ti-folders" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Projects</span><span class="ch" id="driveB" role="button" style="display:none" title="Save this project to your Google Drive (⌘S)"><i class="ti ti-cloud-upload" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Save to Drive</span><span class="saved" id="saved"></span><input type="file" id="impF" accept=".json,application/json" style="display:none">
 <span style="flex:1"></span>
 <span class="ch" id="undoB" role="button" aria-label="Undo" title="Undo (Cmd Z)"><i class="ti ti-arrow-back-up" aria-hidden="true" style="font-size:14px;vertical-align:-2px"></i> Undo</span><span class="ch" id="redoB" role="button" aria-label="Redo" title="Redo (Cmd Shift Z)"><i class="ti ti-arrow-forward-up" aria-hidden="true" style="font-size:14px;vertical-align:-2px"></i> Redo</span>
