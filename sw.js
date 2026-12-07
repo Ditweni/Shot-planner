@@ -1,5 +1,5 @@
 // Shot planner offline cache. Bump V when the app changes so old caches clear.
-const V = 'sp-v6';
+const V = 'sp-v7';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const LIBS = /(^|\.)(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 const SKIP = /googleapis\.com\/(drive|upload)|accounts\.google\.com|oauth2/;
