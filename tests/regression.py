@@ -207,6 +207,54 @@ async def main():
         check('old project: numbers 1-4 in the script', json.loads(await guts()) == ['1','2','3','4'], await guts())
         await ev("S.text.music=['Phone swiping into igbo music','Close up surprised face','Low angle wide shot dancing','Bopping head'].join('\\n');S.doc.music=null;S.shots=[];S.store.music=S.shots;S.marks=[];renderEditor();refreshShots();1")
 
+        # --- timings: adding shots never shifts the other shots; Shift-drag moves every line after
+        await page(2)
+        BM = "JSON.stringify(Object.fromEntries(TL().items.filter(x=>x.kind==='mu').map(x=>[S.shots[x.i].id,[x.bs,x.be]])))"
+        reset = "S.text.music=['A','B','C','D'].join('\\n');S.doc.music=null;S.shots=[];S.store.music=S.shots;S.marks=[0.5,2.9,5.9,8.0];refreshShots();1"
+        async def keeps(name, act, split_idx):
+            await ev(reset); await pg.wait_for_timeout(200); a = json.loads(await ev(BM)); ids = await ev("JSON.stringify(S.shots.map(s=>s.id))"); ids = json.loads(ids)
+            await ev(act); await pg.wait_for_timeout(300); z = json.loads(await ev(BM))
+            bad = [k for k in a if k not in z or (z[k] != a[k] and not (split_idx is not None and k == str(ids[split_idx]) and z[k][0] == a[k][0]))]
+            check(name, not bad, json.dumps([a, z]))
+        await ev(reset); await pg.wait_for_timeout(200)
+        await keeps('adding before shot 1 keeps every timing', "document.querySelector('#lines .linb').click();1", None)
+        check('shot added before shot 1 starts as No music', await ev("S.shots[0].nm===2&&S.shots[0].src===EMPTY"))
+        await keeps('adding between shots only splits the shot above', "insertShotAfter(1);1", 1)
+        await keeps('pasting a shot only splits the shot above', "S.clip=JSON.parse(JSON.stringify(S.shots[0]));insertShotAfter(1,S.clip);1", 1)
+        await keeps('Option-drag copy only splits the shot above', "copyLine(S.shots[1].bid,{id:S.shots[2].bid,below:true});1", 2)
+        await keeps('new script line only splits the shot above', "blocks().splice(2,0,{id:++bid,html:'New',h:false});refreshShots();1", 1)
+        await ev(reset); await pg.wait_for_timeout(300)
+        m0 = json.loads(await ev("JSON.stringify(S.marks)"))
+        box = await pg.locator('#tl .mk[data-k="1"]').bounding_box(); x = box['x']+box['width']/2; y = box['y']+box['height']/2
+        await pg.mouse.move(x, y); await pg.mouse.down(); await pg.keyboard.down('Shift')
+        for k in range(1, 9): await pg.mouse.move(x+5*k, y)
+        await pg.mouse.up(); await pg.keyboard.up('Shift'); await pg.wait_for_timeout(300)
+        m1 = json.loads(await ev("JSON.stringify(S.marks)")); d = [round(m1[i]-m0[i],2) for i in range(4)]
+        check('Shift-drag moves every line after it', d[0] == 0 and d[1] > 0.2 and d[1] == d[2] == d[3], [m0, m1])
+        await ev(reset); await pg.wait_for_timeout(300)
+        await pg.click('#ctl .ripB'); check('Move all after switch turns on', await ev("S.rip===true&&document.querySelector('#ctl .ripB').classList.contains('on')"))
+        box = await pg.locator('#tl .mk[data-k="2"]').bounding_box(); x = box['x']+box['width']/2; y = box['y']+box['height']/2
+        await pg.mouse.move(x, y); await pg.mouse.down()
+        for k in range(1, 9): await pg.mouse.move(x-5*k, y)
+        await pg.mouse.up(); await pg.wait_for_timeout(300)
+        m2 = json.loads(await ev("JSON.stringify(S.marks)")); d = [round(m2[i]-m0[i],2) for i in range(4)]
+        check('switch on: dragging moves every line after it', d[0] == 0 and d[1] == 0 and d[2] < -0.2 and d[2] == d[3], [m0, m2])
+        await pg.click('#ctl .ripB'); await ev(reset); await pg.wait_for_timeout(300)
+        box = await pg.locator('#tl .mk[data-k="1"]').bounding_box(); x = box['x']+box['width']/2; y = box['y']+box['height']/2
+        await pg.mouse.move(x, y); await pg.mouse.down()
+        for k in range(1, 9): await pg.mouse.move(x+5*k, y)
+        await pg.mouse.up(); await pg.wait_for_timeout(300)
+        m3 = json.loads(await ev("JSON.stringify(S.marks)")); d = [round(m3[i]-m0[i],2) for i in range(4)]
+        check('plain drag still moves one line', d[1] > 0.2 and d[0] == d[2] == d[3] == 0, [m0, m3])
+        await ev(reset); await pg.wait_for_timeout(300)
+        box = await pg.locator('#tl .mk[data-k="1"]').bounding_box(); x = box['x']+box['width']/2; y = box['y']+box['height']/2
+        await pg.mouse.move(x, y); await pg.mouse.down(); await pg.keyboard.down('Shift')
+        for k in range(1, 30): await pg.mouse.move(x+40*k, y)
+        await pg.mouse.up(); await pg.keyboard.up('Shift'); await pg.wait_for_timeout(300)
+        m4 = json.loads(await ev("JSON.stringify(S.marks)")); d = [round(m4[i]-m0[i],2) for i in range(4)]
+        check('Shift-drag stops together at the end of the track', await ev("Math.abs(S.marks[3]-(S.dur-0.1))<0.06") and d[0] == 0 and d[1] == d[2] == d[3] > 0, [m0, m4])
+        await ev("S.text.music=['Phone swiping into igbo music','Close up surprised face','Low angle wide shot dancing','Bopping head'].join('\\n');S.doc.music=null;S.shots=[];S.store.music=S.shots;S.marks=[];refreshShots();1")
+
         # --- projects + persistence
         await pg.wait_for_timeout(1800); await pg.reload(); await pg.wait_for_timeout(1500)
         check('reload keeps project and beat', await ev("S.shots.length>=4&&!!BUF"))
